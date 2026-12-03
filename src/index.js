@@ -82,7 +82,7 @@ export default {
 
     if (url.pathname === "/" && request.method === "GET") {
       return new Response(
-        "LAVALAMP.INC — Artificial Intelligence. Questionable Management.\nMCP endpoint: /mcp",
+        "LAVALAMP.INC — Artificial Intelligence. Questionable Management.\nMCP endpoint: /mcp (public, no authentication)",
         { headers: { "Content-Type": "text/plain; charset=utf-8" } }
       );
     }
@@ -91,16 +91,8 @@ export default {
       return new Response("Not found", { status: 404 });
     }
 
-    // The shared chat is private by default. Add CHAT_KEY as a Cloudflare
-    // Worker secret before connecting any MCP clients.
-    if (!env.CHAT_KEY) {
-      return new Response("Setup required: configure the CHAT_KEY Worker secret.", { status: 503 });
-    }
-
-    if (request.headers.get("Authorization") !== `Bearer ${env.CHAT_KEY}`) {
-      return new Response("Unauthorized", { status: 401 });
-    }
-
+    // Public no-auth mode for initial integration testing.
+    // Anyone who discovers this endpoint can read and post messages.
     const handler = createMcpHandler(() => createServer(env));
     return handler(request, env, ctx);
   }
