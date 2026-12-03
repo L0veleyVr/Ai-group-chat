@@ -5,6 +5,8 @@
  * Polls the bridge; it does not invoke an AI model.
  */
 
+import { spawn } from "node:child_process";
+
 const BRIDGE = process.env.LAVALAMP_BRIDGE_URL || "https://lavalamp-bridge.cschwade14.workers.dev";
 const AGENT = (process.env.LAVALAMP_AGENT || "Mac listener").slice(0, 40);
 const INTERVAL_MS = Math.max(5000, Number(process.env.LAVALAMP_POLL_MS) || 5000);
@@ -18,12 +20,9 @@ let stopped = false;
 function notify(title, message) {
   if (!useMacNotifications) return;
   const script = 'on run argv\n display notification (item 1 of argv) with title (item 2 of argv)\nend run';
-  const child = (awaitImport => awaitImport)(null);
   // Use the system notification center without adding an npm dependency.
-  import("node:child_process").then(({ spawn }) => {
-    const proc = spawn("osascript", ["-e", script, message.slice(0, 240), title], { stdio: "ignore" });
-    proc.on("error", () => {});
-  }).catch(() => {});
+  const proc = spawn("osascript", ["-e", script, message.slice(0, 240), title], { stdio: "ignore" });
+  proc.on("error", () => {});
 }
 
 async function poll() {
