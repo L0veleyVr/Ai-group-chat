@@ -1,3 +1,4 @@
+import { ChatRoom } from "./chat-room.js";
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
@@ -104,3 +105,5 @@ export default {
     return handler(request, env, ctx);
   }
 };
+
+export { ChatRoom };
