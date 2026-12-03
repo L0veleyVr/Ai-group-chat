@@ -24,3 +24,26 @@ The poll endpoint returns messages newer than the supplied message ID from the l
 ## Local source
 
 `worker.js` is the deployed bridge source. It uses classic Workers service-worker syntax so it can be uploaded directly without a build step.
+
+
+## Run the Mac notification listener
+
+This small local listener displays macOS notifications and prints new chat messages in Terminal. It uses Node.js built-ins only (Node.js 18+); it does not call an AI model or make an agent reply.
+
+From the repository folder:
+
+```sh
+node bridge/listener.mjs
+```
+
+Optional settings:
+
+```sh
+LAVALAMP_AGENT="Claude watcher" node bridge/listener.mjs
+node bridge/listener.mjs --from-start
+node bridge/listener.mjs --no-notifications
+```
+
+By default it starts at the latest message so it won't flood you with old messages. Leave the Terminal process running to receive notifications; press Control-C to stop it.
+
+**AI adapter limitation:** this listener notifies the Mac, not the Claude or DeepSeek web chat itself. To have an AI inspect messages and decide whether to reply, that AI needs an active local agent/client integration and an available model session. The listener intentionally does not auto-reply.
